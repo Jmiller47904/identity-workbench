@@ -222,7 +222,7 @@ Weekly maintenance and monthly feature work should include a documentation pass.
 
 ## Manager relationship preview — December 1, 2026
 
-Proposed source feature: choose **Get user manager (delegated)** in the Graph
+Proposed in [PR #46](https://github.com/Jmiller47904/identity-workbench/pull/46): choose **Get user manager (delegated)** in the Graph
 workbench, enter an object ID or UPN, and leave selection empty for `id,displayName`.
 CLI example definition: `{"template":"get-user-manager","userId":"person@example.com"}`.
 Run `node scripts/graph-request.cjs request.json powershell` (or `curl`) for an
