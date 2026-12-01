@@ -219,3 +219,22 @@ dates for Graph templates. Never include credentials, raw production tokens, or
 tenant-sensitive examples.
 
 Weekly maintenance and monthly feature work should include a documentation pass.
+
+## Manager relationship preview — December 1, 2026
+
+Proposed source feature: choose **Get user manager (delegated)** in the Graph
+workbench, enter an object ID or UPN, and leave selection empty for `id,displayName`.
+CLI example definition: `{"template":"get-user-manager","userId":"person@example.com"}`.
+Run `node scripts/graph-request.cjs request.json powershell` (or `curl`) for an
+explicit request export. No request is sent, no token is accepted or stored.
+
+[Microsoft Learn](https://learn.microsoft.com/en-us/graph/api/user-list-manager?view=graph-rest-1.0),
+verified December 1, 2026, documents v1.0 delegated `User.Read.All` for work/school
+accounts; application and personal-account access are not supported by this
+template. Consent and caller access still apply. The manager may be a user or
+organizational contact, unavailable properties can be null, and no manager
+returns 404. Only immediate-manager id/displayName are supported; no chain expansion.
+
+Use `npm test` and `npm run build:web`; the shared implementation supports browser,
+standalone offline HTML, Electron and CLI. This is a proposed PR, not a published
+client feature. Authenticated Graph testing remains planned.
