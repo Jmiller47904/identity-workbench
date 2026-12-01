@@ -132,3 +132,14 @@ test('CLI returns a request and rejects secret-bearing definitions without discl
     assert.ok(!result.stderr.includes('SECRET'));
   } finally { fs.rmSync(dir,{recursive:true,force:true}); }
 });
+
+
+test('manager preview is read-only, bounded and delegated-only', () => {
+  const request = buildRequest({template:'get-user-manager', userId:'guest#EXT#@example.com'});
+  assert.equal(request.url, 'https://graph.microsoft.com/v1.0/users/guest%23EXT%23@example.com/manager?$select=id,displayName'.replace('@','%40'));
+  assert.deepEqual(request.permissions, ['User.Read.All']);
+  assert.equal(request.documentation.verifiedOn, '2026-12-01');
+  assert.equal(request.method, 'GET');
+  for (const extra of [{authMode:'application'}, {body:{}}, {select:['mail']}, {pageSize:2}]) assert.throws(() => buildRequest({template:'get-user-manager', userId:'person@example.com', ...extra}));
+  assert.match(exportRequest(request,'powershell'), /Invoke-MgGraphRequest/);
+});
