@@ -151,7 +151,7 @@ function buildGraphPreview(){
   const request=graphBuilder.buildRequest({
    template,
    authMode:$('graph-auth-mode').value,
-   ...(['get-user-basic','update-user-profile'].includes(template)?{userId:$('graph-user-id').value.trim()}:{}),
+   ...(['get-user-basic','get-user-manager','update-user-profile'].includes(template)?{userId:$('graph-user-id').value.trim()}:{}),
    ...(template==='update-user-profile'?{body:$('graph-body').value}:{select:selectedGraphFields()}),
    ...(template==='list-users-basic'?{pageSize:Number($('graph-page-size').value)}:{})
   });
