@@ -486,3 +486,18 @@ test('Malformed, encrypted and entity-bearing inputs fail without stale results'
 test('Offline build embeds exact scripts with matching CSP hashes',()=>{
  require('../scripts/build-web.cjs');const offline=fs.readFileSync('web-release/Identity-Workbench-Offline.html','utf8');const dom=new JSDOM(offline);const d=dom.window.document;const csp=d.querySelector('meta[http-equiv="Content-Security-Policy"]').content;for(const tag of ['script','style']){const content=d.querySelector(tag).textContent;const h=crypto.createHash('sha256').update(content).digest('base64');assert.ok(csp.includes("'sha256-"+h+"'"));}assert.equal(d.querySelector('script[src]'),null);assert.equal(d.querySelector('link[rel="stylesheet"]'),null);dom.window.close();
 });
+
+
+test('manager template builds through the shared browser UI',()=>{
+ const dom=setup(), d=dom.window.document;
+ assert.equal(d.getElementById('graph-template').value,'get-me');
+ d.getElementById('graph-template').value='get-user-manager';
+ d.getElementById('graph-template').dispatchEvent(new dom.window.Event('change'));
+ assert.equal(d.getElementById('graph-user-field').hidden,false);
+ d.getElementById('graph-user-id').value='person@example.com';
+ d.getElementById('graph-select').value='';
+ d.getElementById('graph-preview-button').click();
+ assert.equal(d.getElementById('graph-error').textContent,'');
+ assert.match(d.getElementById('graph-url').textContent,/manager\?\$select=id,displayName$/);
+ dom.window.close();
+});
