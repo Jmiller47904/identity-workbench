@@ -2,6 +2,12 @@
 // Deliberately pure: no network, credentials, browser storage or tenant changes.
 const verifiedOn = '2026-11-01';
 const templates = Object.freeze({
+  'get-user-manager': Object.freeze({
+    method: 'GET', path: '/users/{id}/manager', version: 'v1.0', verifiedOn: '2026-12-01',
+    source: 'https://learn.microsoft.com/en-us/graph/api/user-list-manager?view=graph-rest-1.0',
+    permissions: { delegated: ['User.Read.All'], application: null },
+    note: 'Work/school delegated access only in this template. Returns a user or organizational contact; unavailable properties may be null. A missing manager returns 404. No manager-chain expansion or tenant validation.'
+  }),
   'get-me': Object.freeze({
     method: 'GET', path: '/me', version: 'v1.0',
     source: 'https://learn.microsoft.com/en-us/graph/api/user-get?view=graph-rest-1.0',
@@ -53,9 +59,9 @@ function buildRequest({ template, userId, body, select, pageSize, authMode = 'de
   if (!['delegated', 'application'].includes(authMode) || !spec.permissions[authMode])
     throw new Error('This authentication mode is not supported by the template.');
   let path = spec.path;
-  if (template === 'update-user-profile' || template === 'get-user-basic') {
+  if (template === 'update-user-profile' || template === 'get-user-basic' || template === 'get-user-manager') {
     // Single opaque identifier, never a caller-supplied URL/path/query.
-    path = '/users/' + encodeUserKey(userId);
+    path = '/users/' + encodeUserKey(userId) + (template === 'get-user-manager' ? '/manager' : '');
   } else if (userId !== undefined) throw new Error('This template does not accept a user ID.');
   let parsed;
   if (spec.method === 'PATCH') {
@@ -74,7 +80,11 @@ function buildRequest({ template, userId, body, select, pageSize, authMode = 'de
     if (select !== undefined) throw new Error('Select is only supported by the get-me template.');
   } else if (body !== undefined) throw new Error('GET must not contain a request body.');
   let query = '';
-  if (template === 'get-user-basic' || template === 'list-users-basic') {
+  if (template === 'get-user-manager') {
+    const managerFields = select === undefined ? ['id', 'displayName'] : select;
+    if (!Array.isArray(managerFields) || !managerFields.length || managerFields.some(k => !['id', 'displayName'].includes(k))) throw new Error('Manager preview selects only id and displayName.');
+    query = '?$select=' + [...new Set(managerFields)].join(',');
+  } else if (template === 'get-user-basic' || template === 'list-users-basic') {
     const basicFields = select === undefined ? defaultBasicSelection : select;
     if (!Array.isArray(basicFields) || !basicFields.length || basicFields.some(k => !basicSelectable.has(k)))
       throw new Error('This template selects only basic user profile properties.');
@@ -96,9 +106,9 @@ function buildRequest({ template, userId, body, select, pageSize, authMode = 'de
     method: spec.method, url: 'https://graph.microsoft.com/' + spec.version + path + query,
     headers: parsed ? { 'Content-Type': 'application/json' } : {},
     ...(parsed ? { body: parsed } : {}),
-    documentation: { source: spec.source, verifiedOn, apiVersion: spec.version },
+    documentation: { source: spec.source, verifiedOn: spec.verifiedOn || verifiedOn, apiVersion: spec.version },
     authMode, permissions: [...spec.permissions[authMode]],
-    impact: parsed ? 'Writes the supplied profile fields when executed against a tenant.' :
+    impact: template === 'get-user-manager' ? 'Reads the specified user’s immediate manager when executed.' : parsed ? 'Writes the supplied profile fields when executed against a tenant.' :
       template === 'get-user-basic' ? 'Reads the selected basic properties of the specified user when executed.' :
         template === 'list-users-basic' ? 'Reads one page of selected basic user properties when executed.' :
           'Reads the signed-in user profile when executed.',
