@@ -1,6 +1,6 @@
 # Identity Workbench
 
-Paste a JWT or SAML response and see what your identity provider actually sent: decoded claims, expected-value mismatches, time problems, and Microsoft Entra ID hints. Everything runs locally in your browser or desktop app.
+Paste a JWT or SAML response and see what your identity provider actually sent: decoded claims, expected-value mismatches, time problems, and Microsoft Entra ID hints. Token inspection runs locally in your browser or desktop app.
 
 [![Publish browser app](https://github.com/Jmiller47904/identity-workbench/actions/workflows/pages.yml/badge.svg)](https://github.com/Jmiller47904/identity-workbench/actions/workflows/pages.yml)
 [![Build downloadable clients](https://github.com/Jmiller47904/identity-workbench/actions/workflows/desktop.yml/badge.svg)](https://github.com/Jmiller47904/identity-workbench/actions/workflows/desktop.yml)
@@ -44,7 +44,7 @@ Paste a JWT or SAML response and see what your identity provider actually sent: 
 | Option | What you get |
 | --- | --- |
 | [Hosted site](https://jmiller47904.github.io/identity-workbench/) | Built from `main` on every merge, so it has the newest features. Runs entirely in your browser. |
-| [v0.2.0 release](https://github.com/Jmiller47904/identity-workbench/releases/tag/v0.2.0) | Windows Setup and Portable `.exe`, macOS DMG (x64 and arm64), Linux AppImage, and a standalone `Identity-Workbench-Offline.html`. Published September 5, 2026. |
+| [v0.2.0 release](https://github.com/Jmiller47904/identity-workbench/releases/tag/v0.2.0) | Windows Setup and Portable `.exe`, macOS DMG (x64 and arm64), Linux AppImage, and a standalone offline HTML file. Published September 5, 2026. |
 | Source checkout | Everything on `main`. Build the offline HTML or desktop app yourself (see [Development](#development)). |
 
 The v0.2.0 downloads predate the Graph builder in the UI, the OAuth/OIDC error view, diagnostic export, the NHI scanner, the Entra reference, and the November 2026 security hardening. The package version on `main` is 0.3.0, but no v0.3.0 release has been published yet.
@@ -53,7 +53,7 @@ The v0.2.0 downloads predate the Graph builder in the UI, the OAuth/OIDC error v
 
 **Browser:** open the [hosted site](https://jmiller47904.github.io/identity-workbench/), click a synthetic example (JWT, SAML, or OIDC error), and press **Inspect token**. Optionally expand **Expected configuration** to compare audience, issuer, ACS URL, request ID, or state.
 
-**Offline:** download `Identity-Workbench-Offline.html` from the [release](https://github.com/Jmiller47904/identity-workbench/releases/latest) and open it in a modern browser. No installation or network connection is needed.
+**Offline:** download the offline HTML file from the [Releases page](https://github.com/Jmiller47904/identity-workbench/releases/latest) and open it in a modern browser. No installation or network connection is needed.
 
 **Desktop:** download the installer for your platform from the [release](https://github.com/Jmiller47904/identity-workbench/releases/latest). Builds are unsigned, so Windows SmartScreen and macOS Gatekeeper will warn; macOS builds are not notarized. Verify downloads first (see [Verifying downloads](#verifying-downloads)).
 
@@ -69,7 +69,8 @@ The CLI and UI never execute requests or accept credentials. Output may include 
 
 ## Privacy and security
 
-- Input stays in page memory. No analytics, no uploads, no token history, no browser storage. The Content Security Policy blocks network connections.
+- Input stays in page memory. No analytics, no uploads, no token history, no browser storage. The Content Security Policy blocks network connections from the inspection UI.
+- **Desktop auto-update (coming in v0.3.0):** starting with v0.3.0, the desktop app is planned to check GitHub Releases for updates at launch. That is a network request to GitHub; it never includes token data. To opt out, set the environment variable `IDENTITY_WORKBENCH_DISABLE_UPDATES=1`. The v0.2.0 desktop app, the hosted site, and the offline HTML file do not check for updates.
 - Clearing the input or closing the window clears input, expected values, and results. Editing input after inspection hides stale results until you inspect again.
 - Exports happen only when you click the download button. Your OS or browser may still keep download history, crash dumps, or clipboard contents.
 - The desktop app bundles the interface locally and does not load the hosted site. Electron runs with sandboxing, context isolation, no Node in the renderer, no preload/IPC bridge, an in-memory session, denied permissions, and a local asset allowlist. Packaged builds disable the `RunAsNode`, `NODE_OPTIONS`, and inspector fuses and enforce asar integrity.
@@ -116,7 +117,7 @@ Compare the file with `SHA256SUMS.txt` from the release, or run:
 gh attestation verify <file> --repo Jmiller47904/identity-workbench
 ```
 
-Releases published by the current workflow include checksums and attestations; v0.2.0 predates that workflow. There is no auto-updater.
+Releases published by the current workflow include checksums and attestations; v0.2.0 predates that workflow. v0.2.0 has no auto-updater; auto-update via GitHub Releases is planned for v0.3.0 (see [Privacy and security](#privacy-and-security) for the opt-out).
 
 ## Contributing
 
