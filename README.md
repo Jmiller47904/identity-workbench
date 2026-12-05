@@ -26,7 +26,18 @@ Paste a JWT or SAML response and see what your identity provider actually sent: 
 - **Non-human identity (NHI) scanner**: analyzes a normalized JSON inventory snapshot from Azure / Entra ID, AWS, Google Cloud, or Okta for ownership, permissions, credential metadata, trust, and activity signals. It does not connect to any provider. See the [snapshot format guide](docs/NHI_SCANNER.md).
 - **Entra attribute/claim reference**: a searchable reference of 12 curated entries (common Graph user properties, related token claims, and extension attributes), each linked to Microsoft Learn.
 
-Planned, not yet available: authenticated Graph execution and tenant-specific response diagnostics, and provider-native NHI connectors.
+### Availability
+
+| Capability | Status |
+| --- | --- |
+| Local JWT/SAML inspection and Entra diagnostic clues | Available in browser and desktop UI |
+| OAuth/OIDC authorization-error diagnosis | Available in browser and desktop UI |
+| Explicit sanitized diagnostic export | Available in browser and desktop UI (default branch; not in v0.2.0 downloads) |
+| Graph request builder and response explainer | Available in browser and desktop UI, and as a Node.js CLI |
+| NHI snapshot scanner | Available in browser and desktop UI (local snapshots only) |
+| Entra attribute/claim reference | Available in browser and desktop UI |
+| Authenticated Graph execution and tenant response diagnostics | Planned |
+| Provider-native NHI connectors | Planned |
 
 ## Which version should I use?
 
