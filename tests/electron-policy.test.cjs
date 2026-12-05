@@ -49,3 +49,52 @@ test('desktop package disables Node-escape fuses and enforces asar integrity', (
     enableNodeCliInspectArguments: false, enableEmbeddedAsarIntegrityValidation: true, onlyLoadAppFromAsar: true
   });
 });
+
+function loadMain({ isPackaged, env = {}, platform = 'win32' }) {
+  const root = path.resolve(__dirname, '..');
+  const calls = { required: 0, checks: 0, menu: null };
+  const local = { setPermissionRequestHandler() {}, setPermissionCheckHandler() {}, webRequest: { onBeforeRequest() {} } };
+  class BrowserWindow {
+    constructor() { this.webContents = { setWindowOpenHandler() {}, on() {} }; }
+    loadURL() { return Promise.resolve(); }
+    static getAllWindows() { return []; }
+  }
+  const autoUpdater = { on() {}, checkForUpdates() { calls.checks++; return Promise.resolve(null); } };
+  const electron = {
+    app: { isPackaged, whenReady: () => Promise.resolve(), on() {}, getVersion: () => '0.0.0' }, BrowserWindow,
+    dialog: { showMessageBox: () => Promise.resolve({ response: 1 }) },
+    session: { fromPartition: () => local },
+    Menu: { buildFromTemplate: x => x, setApplicationMenu(menu) { calls.menu = menu; } }, shell: {}
+  };
+  const fakeRequire = name => {
+    if (name === 'electron') return electron;
+    if (name === 'electron-updater') { calls.required++; return { autoUpdater }; }
+    return require(name);
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'electron/main.cjs'), 'utf8'), {
+    require: fakeRequire, console, __dirname: path.join(root, 'electron'), process: { platform, env }
+  });
+  return { calls, autoUpdater };
+}
+
+test('auto-update stays off in development and when disabled by the user', async () => {
+  for (const options of [{ isPackaged: false }, { isPackaged: true, env: { IDENTITY_WORKBENCH_DISABLE_UPDATES: '1' } },
+    { isPackaged: true, env: { PORTABLE_EXECUTABLE_DIR: 'C:\\tools' } }, { isPackaged: true, platform: 'linux' }]) {
+    const { calls } = loadMain(options);
+    await new Promise(setImmediate);
+    assert.equal(calls.required, 0, JSON.stringify(options));
+    assert.equal(calls.checks, 0, JSON.stringify(options));
+    assert.ok(calls.menu.some(item => item.label === 'Help'));
+  }
+});
+
+test('packaged builds check GitHub Releases for updates on launch', async () => {
+  const { calls, autoUpdater } = loadMain({ isPackaged: true });
+  await new Promise(setImmediate);
+  assert.equal(calls.required, 1);
+  assert.equal(calls.checks, 1);
+  assert.equal(autoUpdater.allowPrerelease, false);
+  const { build } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
+  assert.deepEqual(build.publish, [{ provider: 'github', owner: 'Jmiller47904', repo: 'identity-workbench', releaseType: 'release' }]);
+  assert.ok(build.mac.target.includes('zip'), 'macOS updates require a zip target');
+});

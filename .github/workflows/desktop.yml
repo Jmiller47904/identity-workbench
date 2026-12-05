@@ -34,18 +34,73 @@ jobs:
       - run: npm ci
       - run: npm test
       - name: Build desktop client
-        run: npm run desktop:dist -- ${{ matrix.args }}
+        shell: bash
         env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          PLATFORM: ${{ matrix.platform }}
+          BUILD_ARGS: ${{ matrix.args }}
+          # Signing secrets are optional and only exposed to version-tag builds. When they are
+          # absent the build continues unsigned. See docs/RELEASING.md for the full list.
+          MAC_CSC_LINK: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.MAC_CSC_LINK || '' }}
+          MAC_CSC_KEY_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.MAC_CSC_KEY_PASSWORD || '' }}
+          APPLE_ID: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.APPLE_ID || '' }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.APPLE_TEAM_ID || '' }}
+          WIN_CSC_LINK: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.WIN_CSC_LINK || '' }}
+          WIN_CSC_KEY_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.WIN_CSC_KEY_PASSWORD || '' }}
+        run: |
+          extra=()
+          unset_empty() { for name in "$@"; do [ -n "${!name}" ] || unset "$name"; done; }
+          case "$PLATFORM" in
+            macOS)
+              unset WIN_CSC_LINK WIN_CSC_KEY_PASSWORD
+              if [ -n "$MAC_CSC_LINK" ]; then
+                export CSC_LINK="$MAC_CSC_LINK" CSC_KEY_PASSWORD="$MAC_CSC_KEY_PASSWORD"
+                echo "macOS code signing enabled."
+                if [ -n "$APPLE_ID" ] && [ -n "$APPLE_APP_SPECIFIC_PASSWORD" ] && [ -n "$APPLE_TEAM_ID" ]; then
+                  echo "macOS notarization enabled."
+                else
+                  echo "::warning::Apple notarization secrets not set; the signed app will not be notarized."
+                  unset APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID
+                fi
+              else
+                echo "::notice::MAC_CSC_LINK not set; building an unsigned macOS app (auto-update on macOS requires signing)."
+                export CSC_IDENTITY_AUTO_DISCOVERY=false
+                unset APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID
+              fi
+              unset MAC_CSC_LINK MAC_CSC_KEY_PASSWORD
+              ;;
+            Windows)
+              unset MAC_CSC_LINK MAC_CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID
+              export CSC_IDENTITY_AUTO_DISCOVERY=false
+              if [ -n "$WIN_CSC_LINK" ]; then
+                echo "Windows code signing enabled."
+                extra+=(-c.win.signAndEditExecutable=true)
+              else
+                echo "::notice::WIN_CSC_LINK not set; building unsigned Windows installers."
+              fi
+              unset_empty WIN_CSC_LINK WIN_CSC_KEY_PASSWORD
+              ;;
+            *)
+              unset MAC_CSC_LINK MAC_CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID WIN_CSC_LINK WIN_CSC_KEY_PASSWORD
+              export CSC_IDENTITY_AUTO_DISCOVERY=false
+              ;;
+          esac
+          # shellcheck disable=SC2086 # BUILD_ARGS is a fixed, space-separated list from the matrix.
+          npm run desktop:dist -- $BUILD_ARGS "${extra[@]}"
       - name: Upload client
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Identity-Workbench-${{ matrix.platform }}
           if-no-files-found: error
+          # latest*.yml and *.blockmap are the electron-updater metadata; the macOS zip is
+          # what Squirrel.Mac downloads when updating.
           path: |
             release/*.exe
             release/*.dmg
+            release/*.zip
             release/*.AppImage
+            release/*.blockmap
+            release/latest*.yml
   offline:
     runs-on: ubuntu-latest
     steps:
@@ -87,6 +142,13 @@ jobs:
             echo "Tag $TAG does not match package.json version $EXPECTED." >&2
             exit 1
           fi
+      - name: Check auto-update metadata
+        working-directory: downloads
+        run: |
+          for file in latest.yml latest-mac.yml latest-linux.yml; do
+            test -s "$file" || { echo "Missing $file; installed apps would not see this release." >&2; exit 1; }
+          done
+          ls -l
       - name: Write checksums
         working-directory: downloads
         run: sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt
