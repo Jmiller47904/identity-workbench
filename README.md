@@ -238,3 +238,18 @@ returns 404. Only immediate-manager id/displayName are supported; no chain expan
 Use `npm test` and `npm run build:web`; the shared implementation supports browser,
 standalone offline HTML, Electron and CLI. This is a proposed PR, not a published
 client feature. Authenticated Graph testing remains planned.
+
+## December 7, 2026 — desktop documentation links (proposed)
+
+The desktop external-link allowlist now includes the exact Microsoft Learn URLs
+already bundled with the Graph workbench and Entra reference. Click a documentation
+link to open it in your system browser; no pasted token or response is appended.
+Arbitrary destinations and URLs with extra query parameters remain blocked.
+Renderer network access remains disabled, and token inspection remains local and
+ephemeral. This changes no Graph permissions and adds no authenticated execution.
+
+Verification commands: `npm ci`, `npm test`, `npm run build:web`. The regression
+check covers all bundled Microsoft links and rejects lookalike hosts, unlisted
+paths and altered query strings. Browser/offline behavior is unchanged; native
+GUI interaction was not exercised. This proposed source fix is not a claim about
+published client availability.
