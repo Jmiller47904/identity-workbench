@@ -241,6 +241,8 @@ client feature. Authenticated Graph testing remains planned.
 
 ## December 7, 2026 — desktop documentation links (proposed)
 
+[PR #50](https://github.com/Jmiller47904/identity-workbench/pull/50).
+
 The desktop external-link allowlist now includes the exact Microsoft Learn URLs
 already bundled with the Graph workbench and Entra reference. Click a documentation
 link to open it in your system browser; no pasted token or response is appended.
