@@ -6,20 +6,21 @@ const { pathToFileURL } = require('node:url');
 const test = require('node:test');
 
 test('desktop request policy allows bundled page assets and blocks all other requests', async () => {
-  let filter;
+  let filter, openHandler;
+  const opened = [];
   const root = path.resolve(__dirname, '..');
   const local = {
     setPermissionRequestHandler() {}, setPermissionCheckHandler() {},
     webRequest: { onBeforeRequest(handler) { filter = handler; } }
   };
   class BrowserWindow {
-    constructor() { this.webContents = { setWindowOpenHandler() {}, on() {} }; }
+    constructor() { this.webContents = { setWindowOpenHandler(handler) { openHandler = handler; }, on() {} }; }
     loadURL() { return Promise.resolve(); }
   }
   const electron = {
     app: { whenReady: () => Promise.resolve(), on() {} }, BrowserWindow,
     session: { fromPartition: () => local },
-    Menu: { buildFromTemplate: x => x, setApplicationMenu() {} }, shell: {}
+    Menu: { buildFromTemplate: x => x, setApplicationMenu() {} }, shell: { openExternal: url => { opened.push(url); return Promise.resolve(); } }
   };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'electron/main.cjs'), 'utf8'), {
     require: name => name === 'electron' ? electron : require(name),
@@ -27,6 +28,27 @@ test('desktop request policy allows bundled page assets and blocks all other req
   });
   await Promise.resolve();
   assert.equal(typeof filter, 'function');
+  // Every bundled Microsoft documentation link must be usable through the
+  // explicit click handler, while the renderer itself remains offline.
+  const documentation = new Set();
+  for (const file of ['index.html', 'app.js', 'graph-builder.js']) {
+    const source = fs.readFileSync(path.join(root, 'dist', file), 'utf8');
+    for (const match of source.matchAll(/https:\/\/learn\.microsoft\.com\/[^\s'"<>`]+/g)) documentation.add(match[0]);
+  }
+  for (const url of documentation) {
+    const count = opened.length;
+    assert.equal(openHandler({url}).action, 'deny');
+    assert.equal(opened.length, count + 1, `documentation blocked: ${url}`);
+    assert.equal(opened.at(-1), url);
+  }
+  const count = opened.length;
+  for (const url of ['https://example.com', 'https://learn.microsoft.com.evil.example/path',
+    'https://learn.microsoft.com/en-us/graph/errors?token=secret', 'javascript:alert(1)',
+    'https://learn.microsoft.com/en-us/graph/unlisted']) {
+    assert.equal(openHandler({url}).action, 'deny');
+  }
+  assert.equal(opened.length, count);
+
   const allowed = url => { let result; filter({ url }, x => { result = x; }); return !result.cancel; };
   const html = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8');
   const assets = [...html.matchAll(/(?:src|href)="([^" ]+\.(?:js|css))"/g)].map(x => x[1]);

@@ -5,6 +5,17 @@ const { pathToFileURL } = require('node:url');
 const entry = pathToFileURL(path.join(__dirname, '..', 'dist', 'index.html')).href;
 const allowedFiles = new Set(['index.html','app.js','style.css','graph-builder.js','diagnostic-export.js','nhi-scanner.js'].map(file => pathToFileURL(path.join(__dirname,'..','dist',file)).href));
 const externalLinks = new Set([
+  'https://learn.microsoft.com/en-us/entra/identity-platform/id-token-claims-reference',
+  'https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims-reference',
+  'https://learn.microsoft.com/en-us/entra/identity-platform/reference-claims-customization',
+  'https://learn.microsoft.com/en-us/entra/identity-platform/saml-claims-customization',
+  'https://learn.microsoft.com/en-us/graph/api/resources/onpremisesextensionattributes?view=graph-rest-1.0',
+  'https://learn.microsoft.com/en-us/graph/api/resources/user?view=graph-rest-1.0',
+  'https://learn.microsoft.com/en-us/graph/api/user-list?view=graph-rest-1.0',
+  'https://learn.microsoft.com/en-us/graph/errors',
+  'https://learn.microsoft.com/en-us/graph/paging',
+  'https://learn.microsoft.com/en-us/graph/throttling',
+
   'https://learn.microsoft.com/en-us/graph/api/user-list-manager?view=graph-rest-1.0',
   'https://learn.microsoft.com/en-us/entra/identity-platform/access-token-claims-reference',
   'https://docs.oasis-open.org/security/saml/v2.0/saml-core-2.0-os.pdf',

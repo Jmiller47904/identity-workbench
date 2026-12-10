@@ -74,6 +74,7 @@ The CLI and UI never execute requests or accept credentials. Output may include 
 - Clearing the input or closing the window clears input, expected values, and results. Editing input after inspection hides stale results until you inspect again.
 - Exports happen only when you click the download button. Your OS or browser may still keep download history, crash dumps, or clipboard contents.
 - The desktop app bundles the interface locally and does not load the hosted site. Electron runs with sandboxing, context isolation, no Node in the renderer, no preload/IPC bridge, an in-memory session, denied permissions, and a local asset allowlist. Packaged builds disable the `RunAsNode`, `NODE_OPTIONS`, and inspector fuses and enforce asar integrity.
+- **Desktop documentation links (source fix, PR #50):** bundled Microsoft Learn links in the Graph workbench and Entra reference open in your system browser. Only exact allowlisted URLs are permitted; lookalike hosts, unlisted paths, and extra query parameters remain blocked. No pasted token or response data is appended. Renderer networking stays blocked, and inspection remains local and ephemeral. This fix is not included in published v0.2.0 clients.
 - PowerShell exports escape the Unicode single-quote characters PowerShell treats as delimiters.
 - Use synthetic data only in examples, issues, and logs. Never paste production tokens into shared material. Review exported JSON before sharing, since custom claim names may be sensitive.
 
