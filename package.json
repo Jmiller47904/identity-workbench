@@ -14,6 +14,9 @@
     "desktop:dist": "electron-builder --publish never",
     "build:windows": "electron-builder --win --x64 --publish never"
   },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
   "devDependencies": {
     "electron": "45.5.0",
     "electron-builder": "26.18.0",
@@ -26,11 +29,11 @@
     "files": ["electron/**", "dist/index.html", "dist/app.js", "dist/graph-builder.js", "dist/diagnostic-export.js", "dist/nhi-scanner.js", "dist/style.css", "package.json"],
     "asar": true,
     "electronFuses": {"runAsNode": false, "enableCookieEncryption": true, "enableNodeOptionsEnvironmentVariable": false, "enableNodeCliInspectArguments": false, "enableEmbeddedAsarIntegrityValidation": true, "onlyLoadAppFromAsar": true},
-    "publish": null,
+    "publish": [{"provider": "github", "owner": "Jmiller47904", "repo": "identity-workbench", "releaseType": "release"}],
     "win": {"target": ["nsis", "portable"], "signAndEditExecutable": false},
     "nsis": {"oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "artifactName": "Identity-Workbench-${version}-Windows-Setup.${ext}"},
     "portable": {"artifactName": "Identity-Workbench-${version}-Windows-Portable.${ext}"},
-    "mac": {"target": ["dmg"], "category": "public.app-category.developer-tools"},
-    "linux": {"target": ["AppImage"], "category": "Development"}
+    "mac": {"target": ["dmg", "zip"], "category": "public.app-category.developer-tools", "hardenedRuntime": true, "artifactName": "Identity-Workbench-${version}-macOS-${arch}.${ext}"},
+    "linux": {"target": ["AppImage"], "category": "Development", "artifactName": "Identity-Workbench-${version}-Linux-${arch}.${ext}"}
   }
 }
