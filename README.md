@@ -133,3 +133,21 @@ Pull request history is the changelog for now; see [closed PRs](https://github.c
 ## License
 
 No license file has been added yet, and `package.json` lists `UNLICENSED`. Until a license is chosen, all rights are reserved by the author.
+
+## December 21, 2026 — desktop updater dependency patch (proposed)
+
+[PR #54](https://github.com/Jmiller47904/identity-workbench/pull/54).
+
+A scoped npm override pins the desktop updater's `semver` dependency to 7.8.6
+for [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
+The upstream [7.8.6 release](https://github.com/npm/node-semver/releases/tag/v7.8.6)
+fixes range-parsing performance. The advisory affects untrusted range parsing;
+this patch does not claim a demonstrated exploit in this application's updater.
+The override is necessary while electron-updater 6.8.11 requests `~7.7.3`.
+Reassess it when the updater accepts a patched version natively.
+
+Install with `npm ci`; verify with `npm test`, `npm run build:web`, and
+`npm audit --omit=dev`. The updater, offline inspection, permissions, and Graph
+request behavior are unchanged. This is a proposed source dependency patch,
+not an update to existing published client assets. Native update delivery was
+not tested against a released client.
