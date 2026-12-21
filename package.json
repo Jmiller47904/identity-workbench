@@ -35,5 +35,6 @@
     "portable": {"artifactName": "Identity-Workbench-${version}-Windows-Portable.${ext}"},
     "mac": {"target": ["dmg", "zip"], "category": "public.app-category.developer-tools", "hardenedRuntime": true, "artifactName": "Identity-Workbench-${version}-macOS-${arch}.${ext}"},
     "linux": {"target": ["AppImage"], "category": "Development", "artifactName": "Identity-Workbench-${version}-Linux-${arch}.${ext}"}
-  }
+  },
+  "overrides": {"electron-updater": {"semver": "7.8.6"}}
 }
