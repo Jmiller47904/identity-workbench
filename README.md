@@ -136,6 +136,8 @@ No license file has been added yet, and `package.json` lists `UNLICENSED`. Until
 
 ## December 21, 2026 — desktop updater dependency patch (proposed)
 
+[PR #54](https://github.com/Jmiller47904/identity-workbench/pull/54).
+
 A scoped npm override pins the desktop updater's `semver` dependency to 7.8.6
 for [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
 The upstream [7.8.6 release](https://github.com/npm/node-semver/releases/tag/v7.8.6)
