@@ -238,10 +238,15 @@
     if (!hasOwner) add(25, 'high', 'No accountable owner', 'No named person or team is present in the supplied snapshot.');
     if (!identity.workload && !identity.providerManaged) add(8, 'medium', 'No workload is linked', 'The snapshot does not identify the application, job, or runtime using this identity.');
 
-    const riskyPermission = identity.permissions.find(permission =>
-      /\b(owner|administrator|admin|super admin|global admin|fullcontrol|administratoraccess)\b|\.all\b|(^|[.:/])\*(?=$|[.:/])/i.test(permission)
-    );
-    if (riskyPermission) add(35, 'high', 'Broad or privileged access', 'Review the grant: ' + riskyPermission + '. Confirm the scope and the workload requirement.');
+    // Imported grant labels are review signals, not effective-access calculations.
+    const riskyPermissions = [...new Set(identity.permissions.filter(permission => {
+      const name = permission.split(' — ')[0];
+      return /\b(owner|administrator|admin|super admin|global admin|fullcontrol|administratoraccess)\b|\.all\b|(^|[.:/])\*(?=$|[.:/])/i.test(name);
+    }))];
+    if (riskyPermissions.length) {
+      add(35, 'high', 'Broad or privileged access', 'Review the supplied grant labels and scopes: ' + riskyPermissions.join('; ') + '. Confirm effective access and workload requirements separately.');
+    }
+    findings.push({ points: 0, level: 'info', title: 'Permission usage not established', body: 'Identity or credential activity does not establish use of individual grants. This snapshot cannot determine which permissions are unused or safe to remove.' });
 
     if (identity.trusts.some(trust => trust.external || trust.principal === '*')) {
       add(25, 'high', 'External or unrestricted trust', 'A trust entry is marked external or uses a wildcard principal. Confirm the intended trust boundary.');
