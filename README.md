@@ -39,6 +39,10 @@ Paste a JWT or SAML response and see what your identity provider actually sent: 
 | Authenticated Graph execution and tenant response diagnostics | Planned |
 | Provider-native NHI connectors | Planned |
 
+### Proposed change — December 28, 2026
+
+[PR #57](https://github.com/Jmiller47904/identity-workbench/pull/57) adds distinct broad-grant evidence to the local NHI snapshot scanner and separates grant names from supplied scope labels. It contributes risk points once and explicitly reports that per-permission usage is not established. This is an unmerged branch preview, not default-branch behavior or a published-client capability. It is an initial increment toward permission review in [#32](https://github.com/Jmiller47904/identity-workbench/issues/32); effective-access analysis and safe-removal recommendations remain out of scope. No additional permissions, provider connections, dependencies, or credential storage are introduced. Existing setup/build commands and browser/desktop compatibility are unchanged.
+
 ## Which version should I use?
 
 | Option | What you get |
