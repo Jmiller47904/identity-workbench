@@ -105,3 +105,30 @@ test('NHI synthetic sample passes the secret-value checks', () => {
   assert.ok(document.querySelectorAll('.nhi-identity-row').length > 0);
   dom.window.close();
 });
+
+test('NHI permission review lists distinct broad grants without treating scope names as grants', () => {
+  const dom = setup();
+  const document = analyze(dom, minimalSnapshot({
+    permissions: ['User.Read.All', 'Directory.ReadWrite.All', 'User.Read.All',
+      { name: 'Reader', scope: 'admin' }],
+    activity: [{ at: '2026-11-08T12:00:00Z', action: 'Synthetic sign-in' }]
+  }));
+  assert.equal(document.getElementById('nhi-error').textContent, '');
+  const findings = [...document.querySelectorAll('.nhi-evidence-list li')].map(el => el.textContent);
+  const broad = findings.filter(value => value.startsWith('Broad or privileged access:'));
+  assert.equal(broad.length, 1);
+  assert.match(broad[0], /User\.Read\.All; Directory\.ReadWrite\.All/);
+  assert.equal(broad[0].split('User.Read.All').length, 2);
+  assert.doesNotMatch(broad[0], /Reader/);
+  assert.ok(findings.some(value => value.startsWith('Permission usage not established:')));
+  dom.window.close();
+});
+
+test('NHI scope labels alone do not trigger broad grant finding', () => {
+  const dom = setup();
+  const document = analyze(dom, minimalSnapshot({ permissions: [{ name: 'Reader', scope: 'admin' }] }));
+  assert.equal(document.getElementById('nhi-error').textContent, '');
+  const findings = [...document.querySelectorAll('.nhi-evidence-list li')].map(el => el.textContent);
+  assert.ok(!findings.some(value => value.startsWith('Broad or privileged access:')));
+  dom.window.close();
+});
