@@ -39,6 +39,10 @@ Paste a JWT or SAML response and see what your identity provider actually sent: 
 | Authenticated Graph execution and tenant response diagnostics | Planned |
 | Provider-native NHI connectors | Planned |
 
+### Proposed change — December 28, 2026
+
+[PR #57](https://github.com/Jmiller47904/identity-workbench/pull/57) adds distinct broad-grant evidence to the local NHI snapshot scanner and separates grant names from supplied scope labels. It contributes risk points once and explicitly reports that per-permission usage is not established. This is an unmerged branch preview, not default-branch behavior or a published-client capability. It is an initial increment toward permission review in [#32](https://github.com/Jmiller47904/identity-workbench/issues/32); effective-access analysis and safe-removal recommendations remain out of scope. No additional permissions, provider connections, dependencies, or credential storage are introduced. Existing setup/build commands and browser/desktop compatibility are unchanged.
+
 ## Which version should I use?
 
 | Option | What you get |
@@ -85,6 +89,7 @@ The CLI and UI never execute requests or accept credentials. Output may include 
 - `Destination` is optional in SAML Core, so its absence is reported as unavailable rather than a failure ([OASIS SAML 2.0 Core](https://docs.oasis-open.org/security/saml/v2.0/saml-core-2.0-os.pdf)).
 - Provider error descriptions are shown as untrusted text and never used as a programmatic key. The state comparison is an exact string check, not CSRF protection.
 - The Graph user-list template caps page size at 100 and never follows `@odata.nextLink`.
+- NHI permission findings list distinct matching broad grant labels and their supplied scopes, using a single risk-score contribution. These are heuristic review signals, not effective access calculations. Identity activity does not prove individual permission usage; the scanner cannot determine unused grants or safe removals.
 - NHI timestamps must be ISO 8601 with seconds and an explicit `Z` or numeric offset (up to ±14:00). Findings reflect only the evidence you supply; they are not proof of inactivity or complete discovery.
 
 Relevant references: [Entra access token claims](https://learn.microsoft.com/en-us/entra/identity-platform/access-token-claims-reference), [claims validation](https://learn.microsoft.com/en-us/entra/identity-platform/claims-validation), [auth code flow errors](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow), [Entra error codes](https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes), [Graph permissions reference](https://learn.microsoft.com/en-us/graph/permissions-reference).
