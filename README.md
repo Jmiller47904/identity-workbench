@@ -136,7 +136,7 @@ No license file has been added yet, and `package.json` lists `UNLICENSED`. Until
 
 ## January 1, 2027 preview: local Graph checks
 
-Proposed in PR_LINK; not merged to the default branch or available in published
+Proposed in [PR #58](https://github.com/Jmiller47904/identity-workbench/pull/58); not merged to the default branch or available in published
 clients. Run `node scripts/graph-request.cjs request.json check` after the normal
 Node.js setup above. The existing request JSON examples work unchanged.
 Exit 0 means the supported local template checks passed; exit 1 means invalid
