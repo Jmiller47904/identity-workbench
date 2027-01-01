@@ -133,3 +133,28 @@ Pull request history is the changelog for now; see [closed PRs](https://github.c
 ## License
 
 No license file has been added yet, and `package.json` lists `UNLICENSED`. Until a license is chosen, all rights are reserved by the author.
+
+## January 1, 2027 preview: local Graph checks
+
+Proposed in [PR #58](https://github.com/Jmiller47904/identity-workbench/pull/58); not merged to the default branch or available in published
+clients. Run `node scripts/graph-request.cjs request.json check` after the normal
+Node.js setup above. The existing request JSON examples work unchanged.
+Exit 0 means the supported local template checks passed; exit 1 means invalid
+input. Output contains template, method, permission guidance and documentation,
+but excludes supplied identifiers, URLs and body values. Ordinary JSON,
+PowerShell and cURL exports still contain supplied data.
+
+No authentication or Graph permissions are needed to run this local check.
+It sends no request, stores no credentials and does not validate tenant state,
+consent, signatures, trust, or arbitrary Graph schemas. The existing documented
+permissions apply only if an exported request is deliberately executed elsewhere.
+The update-user reference was checked against Microsoft Learn on January 1, 2027:
+https://learn.microsoft.com/en-us/graph/api/user-update?view=graph-rest-1.0
+Existing template verification dates are preserved; no new API schema is added.
+Browser/offline and desktop behavior and build commands are unchanged; this is
+an additional Node.js CLI mode, not a connected testing mode.
+
+Ranked roadmap: (1) local check output (this PR, high value/low effort/low risk),
+(2) discoverable CLI template catalog (medium value/low effort/low risk),
+(3) explicit authenticated Graph testing (high value/high effort/high credential
+and mutation risk; still planned).
